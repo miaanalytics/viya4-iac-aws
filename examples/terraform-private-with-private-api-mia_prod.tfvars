@@ -49,13 +49,18 @@ subnet_ids = {
 }
 
 ## use EFS for private only VPC
+# efs_performance_mode = "generalPurpose"
 efs_performance_mode = "maxIO"
 storage_type         = "ha"
 storage_type_backend = "efs"
 
-# costs a lot of money!!
-#efs_throughput_mode = "provisioned"  
-#efs_throughput_rate = 1024
+## costs a lot of money!!
+# efs_throughput_mode = "provisioned"  
+# efs_throughput_rate = 1024
+
+## new option in EFS but not available in this terraform module yet, so commented out for now
+## https://github.com/sassoftware/viya4-iac-aws/issues/450
+# efs_throughput_mode = "elastic"  
 #-------------------CHANGED HERE-----------------
 
 ## Cluster config
