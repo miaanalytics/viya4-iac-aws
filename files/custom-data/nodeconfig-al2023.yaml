@@ -5,11 +5,32 @@
 # It automatically formats, created RAID (optional) and mounts it
 # MOUNT will mount to /mnt/k8s-disks/1, /mnt/k8s-disks/2 etc.
 # RAID0 mounted to /mnt/k8s-disks/0 and CAS Cache and SAS WORK can use emptyDir and it will user this new mounted volume
-# Problem is that this mount will also be used for image cache and pod logs
----
-apiVersion: node.eks.aws/v1alpha1
-kind: NodeConfig
-spec:
-  instance:
-    localStorage:
-      strategy: RAID0
+# With RAID0 and RAID10 the problem is that this mount will also be used for image cache and pod logs
+#
+# cloudinit_pre_nodeadm = [
+#   {
+#     content_type = "application/node.eks.aws"
+#     content      = <<-EOT
+#       ---
+#       apiVersion: node.eks.aws/v1alpha1
+#       kind: NodeConfig
+#       spec:
+#         instance:
+#           localStorage:
+#             strategy: Mount
+#     EOT
+#   },
+#   {
+#     content_type = "text/x-shellscript; charset=\"us-ascii\""
+#     content      = <<-EOT
+#       #!/bin/bash
+#       set -e
+#       mkdir -p /etc/systemd/system/nodeadm-run.service.d
+#       cat > /etc/systemd/system/nodeadm-run.service.d/10-cas-cache.conf <<'EOF'
+#       [Service]
+#       ExecStartPost=-/usr/bin/chown 1001:1001 /mnt/k8s-disks/1 /mnt/k8s-disks/2
+#       EOF
+#       systemctl daemon-reload
+#     EOT
+#   }
+# ]
