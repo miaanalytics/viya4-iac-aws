@@ -1,0 +1,15 @@
+#
+# Merge this to locals.tf to the option: cloudinit_pre_nodeadm (terraform-aws-modules/eks/aws module) for user_node_pool 
+#
+# Valid values are RAID0 RAID10 MOUNT
+# It automatically formats, created RAID (optional) and mounts it
+# MOUNT will mount to /mnt/k8s-disks/1, /mnt/k8s-disks/2 etc.
+# RAID0 mounted to /mnt/k8s-disks/0 and CAS Cache and SAS WORK can use emptyDir and it will user this new mounted volume
+# Problem is that this mount will also be used for image cache and pod logs
+---
+apiVersion: node.eks.aws/v1alpha1
+kind: NodeConfig
+spec:
+  instance:
+    localStorage:
+      strategy: RAID0
